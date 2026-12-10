@@ -1,0 +1,32 @@
+{
+    "documents_title": "Documents",
+    "documents_scan": "Scan document",
+    "documents_importPdf": "Import PDF",
+    "documents_emptyTitle": "No documents yet",
+    "documents_emptyText": "Scan a receipt or invoice, or import one as a PDF. Its pages and the text read from them are saved on this phone.",
+    "documents_untitled": "Scanned document",
+    "documents_scanFailedTitle": "Scan failed",
+    "documents_scanFailedMessage": "The document scanner couldn't open. Please try again.",
+    "documents_importFailedTitle": "Couldn't open PDF",
+    "documents_importFailedMessage": "This PDF couldn't be opened. It may be damaged or protected by a password.",
+    "documents_loadFailedTitle": "Couldn't load documents",
+    "documents_loadFailedMessage": "The saved documents couldn't be read from this phone.",
+
+    "scanReview_title": "Review scan",
+    "scanReview_reading": "Reading the document…",
+    "scanReview_readFailed": "Text couldn't be read from this document. You can still save its pages.",
+    "scanReview_noPages": "There are no scanned pages to review.",
+    "scanReview_save": "Save to phone",
+    "scanReview_discard": "Discard",
+    "scanReview_saveFailedTitle": "Couldn't save",
+    "scanReview_saveFailedMessage": "The document couldn't be saved on this phone. Please try again.",
+
+    "documentDetails_title": "Document",
+    "documentDetails_notFound": "This document couldn't be found on this phone.",
+    "documentDetails_scannedAt": "Scanned {date}",
+
+    "recognizedText_title": "Text",
+    "recognizedText_empty": "No text was found on this document.",
+
+    "pagePreview_a11y_page": "Page {page}"
+}

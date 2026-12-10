@@ -1,0 +1,9 @@
+{
+  "platforms": ["apple", "android"],
+  "apple": {
+    "modules": ["PdfReaderModule"]
+  },
+  "android": {
+    "modules": ["expo.modules.pdfreader.PdfReaderModule"]
+  }
+}

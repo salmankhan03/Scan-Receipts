@@ -1,0 +1,22 @@
+plugins {
+  id 'com.android.library'
+  id 'expo-module-gradle-plugin'
+}
+
+group = 'expo.modules.pdfreader'
+version = '1.0.0'
+
+android {
+  namespace "expo.modules.pdfreader"
+  defaultConfig {
+    versionCode 1
+    versionName '1.0.0'
+    consumerProguardFiles 'proguard-rules.pro'
+  }
+}
+
+dependencies {
+  // Reads the text stored in a PDF. Android's own PdfRenderer, which draws the pages, can only
+  // read text from Android 15.
+  implementation 'com.tom-roush:pdfbox-android:2.0.27.0'
+}

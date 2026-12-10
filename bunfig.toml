@@ -1,0 +1,5 @@
+[install]
+# Refuse to install any package version published less than 14 days ago — a
+# safeguard against typo-squat / freshly-compromised packages. Value is in seconds.
+# 14 days * 86400 seconds/day = 1209600
+minimumReleaseAge = 1209600
