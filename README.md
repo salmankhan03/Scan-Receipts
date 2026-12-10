@@ -1,7 +1,8 @@
 # Smart Expense Manager
 
 An [Expo](https://expo.dev) app for Android and iOS that scans receipts and invoices, or imports
-them as PDFs, reads their text on the phone and saves the pages and text on the phone.
+them as PDFs, reads their text on the phone and saves the pages and text on the phone, listed by
+the month they were scanned in and filtered by document type.
 
 ## Get started
 

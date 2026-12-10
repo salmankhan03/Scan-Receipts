@@ -83,7 +83,13 @@ const RECEIPT_TEXT = [
     'THANK YOU FOR SHOPPING',
 ].join('\n');
 
-const pressSave = async (user: ReturnType<typeof userEvent.setup>): Promise<void> => {
+type User = ReturnType<typeof userEvent.setup>;
+
+const chooseType = async (user: User, label: string): Promise<void> => {
+    await user.press(screen.getByRole('button', { name: label }));
+};
+
+const pressSave = async (user: User): Promise<void> => {
     await user.press(screen.getByRole('button', { name: locales.scanReview_save }));
 };
 
@@ -113,11 +119,29 @@ describe('Review scan', () => {
         expect(screen.getByLabelText('Page 2')).toBeOnTheScreen();
     });
 
-    it('saves the pages and their text on the phone', async () => {
+    it('waits for a document type before it can be saved', async () => {
         const user = userEvent.setup();
         await render(<Review />);
         await screen.findByText(RECEIPT_TEXT);
 
+        expect(screen.getByRole('button', { name: locales.scanReview_save })).toBeDisabled();
+        expect(screen.getByText(locales.scanReview_chooseType)).toBeOnTheScreen();
+
+        await chooseType(user, locales.documentType_purchaseReceipt);
+
+        expect(
+            screen.getByRole('button', { name: locales.documentType_purchaseReceipt }),
+        ).toBeSelected();
+        expect(screen.getByRole('button', { name: locales.scanReview_save })).toBeEnabled();
+        expect(screen.queryByText(locales.scanReview_chooseType)).not.toBeOnTheScreen();
+    });
+
+    it('saves the chosen type, the pages and their text on the phone', async () => {
+        const user = userEvent.setup();
+        await render(<Review />);
+        await screen.findByText(RECEIPT_TEXT);
+
+        await chooseType(user, locales.documentType_purchaseReceipt);
         await pressSave(user);
 
         await waitFor(() => {
@@ -126,6 +150,7 @@ describe('Review scan', () => {
         const documents = await listDocuments();
         expect(documents).toHaveLength(1);
         const [saved] = documents;
+        expect(saved.documentType).toBe('purchaseReceipt');
         expect(saved.pageFileNames).toEqual(['page-1.jpg', 'page-2.jpg']);
         expect(saved.ocrText).toBe(RECEIPT_TEXT);
     });
@@ -144,6 +169,7 @@ describe('Review scan', () => {
 
         expect(await screen.findByText(locales.scanReview_readFailed)).toBeOnTheScreen();
 
+        await chooseType(user, locales.documentType_other);
         await pressSave(user);
 
         await waitFor(() => {
@@ -163,6 +189,7 @@ describe('Review scan', () => {
         await render(<Review />);
         await screen.findByText(RECEIPT_TEXT);
 
+        await chooseType(user, locales.documentType_purchaseReceipt);
         await pressSave(user);
 
         await waitFor(() => {
@@ -256,11 +283,12 @@ describe('Review an imported PDF', () => {
         expect(mockRecognizeText).toHaveBeenCalledTimes(2);
     });
 
-    it('saves the PDF with its pages and their text on the phone', async () => {
+    it('saves the PDF with its type, its pages and their text on the phone', async () => {
         const user = userEvent.setup();
         await render(<Review />);
         await screen.findByText(PDF_TEXT);
 
+        await chooseType(user, locales.documentType_supplierInvoice);
         await pressSave(user);
 
         await waitFor(() => {
@@ -269,6 +297,7 @@ describe('Review an imported PDF', () => {
         const documents = await listDocuments();
         expect(documents).toHaveLength(1);
         const [saved] = documents;
+        expect(saved.documentType).toBe('supplierInvoice');
         expect(saved.pageFileNames).toEqual(['page-1.jpg', 'page-2.jpg']);
         expect(saved.pdfFileName).toBe('original.pdf');
         expect(saved.ocrText).toBe(PDF_TEXT);

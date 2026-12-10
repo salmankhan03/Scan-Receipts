@@ -24,8 +24,9 @@ beforeEach(() => {
 });
 
 describe('Document', () => {
-    it('shows the saved pages, when they were scanned and the text read from them', async () => {
+    it('shows the saved pages, the type, when they were scanned and the text read from them', async () => {
         const saved = await saveDocument({
+            documentType: 'supplierInvoice',
             pageUris: [SCANNED_PAGE],
             ocrText: 'FRESH VALLEY MARKET\nTOTAL 3.66',
         });
@@ -34,6 +35,7 @@ describe('Document', () => {
         await render(<DocumentDetails />);
 
         expect(await screen.findByText('FRESH VALLEY MARKET\nTOTAL 3.66')).toBeOnTheScreen();
+        expect(screen.getByText(locales.documentType_supplierInvoice)).toBeOnTheScreen();
         expect(screen.getByLabelText('Page 1')).toBeOnTheScreen();
         expect(
             screen.getByText(
@@ -46,7 +48,11 @@ describe('Document', () => {
     });
 
     it('says when no text was found on the document', async () => {
-        const saved = await saveDocument({ pageUris: [SCANNED_PAGE], ocrText: '' });
+        const saved = await saveDocument({
+            documentType: 'purchaseReceipt',
+            pageUris: [SCANNED_PAGE],
+            ocrText: '',
+        });
         jest.mocked(useLocalSearchParams).mockReturnValue({ id: saved.id });
 
         await render(<DocumentDetails />);

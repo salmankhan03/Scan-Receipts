@@ -2,10 +2,11 @@ import { Directory, File, Paths } from 'expo-file-system';
 
 import { documentRecordSchema } from '~/features/documents/documentSchema';
 import type { DocumentRecord, SavedDocument } from '~/features/documents/documentSchema';
+import type { DocumentType } from '~/features/documents/documentTypes';
 
 // Each saved document is a folder in the app's document directory, which the system never clears.
 // It holds the original page images, the original PDF for a document imported from one, and
-// `document.json` with the text read from them.
+// `document.json` with the document's type and the text read from them.
 const DOCUMENTS_FOLDER = 'scanned-documents';
 const RECORD_FILE_NAME = 'document.json';
 const PDF_FILE_NAME = 'original.pdf';
@@ -45,6 +46,7 @@ const readDocument = async (folder: Directory): Promise<SavedDocument | null> =>
 };
 
 export interface NewDocument {
+    documentType: DocumentType;
     /** The page images, copied into the document's folder. */
     pageUris: string[];
     ocrText: string;
@@ -52,8 +54,12 @@ export interface NewDocument {
     pdfUri?: string;
 }
 
-/** Saves the pages, the PDF they came from, if any, and the text read from them on this phone. */
+/**
+ * Saves the document's type, its pages, the PDF they came from, if any, and the text read from
+ * them on this phone.
+ */
 export const saveDocument = async ({
+    documentType,
     pageUris,
     ocrText,
     pdfUri,
@@ -79,6 +85,7 @@ export const saveDocument = async ({
         const record: DocumentRecord = {
             id,
             scannedAt: new Date().toISOString(),
+            documentType,
             pageFileNames,
             ...(pdfUri ? { pdfFileName: PDF_FILE_NAME } : {}),
             ocrText,

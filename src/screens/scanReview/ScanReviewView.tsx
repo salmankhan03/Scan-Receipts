@@ -6,16 +6,21 @@ import locales from '~/locales/en/translation.json';
 import { AppButton } from '~/components/AppButton';
 import { PagePreview } from '~/components/PagePreview';
 import { RecognizedText } from '~/components/RecognizedText';
+import type { DocumentType } from '~/features/documents/documentTypes';
+import { DocumentTypePicker } from '~/screens/scanReview/DocumentTypePicker';
 import type { ReviewStatus } from '~/screens/scanReview/useScanReview';
 import { colors } from '~/theme/colors';
 import { spacing, typography } from '~/theme/theme';
 
-// The scanned pages and the text read from them, with Save to phone and Discard.
+// The scanned pages, their document type to choose and the text read from them, with Save to phone
+// and Discard.
 interface ScanReviewViewProps {
     pageUris: string[];
     status: ReviewStatus;
     ocrText: string;
+    documentType: DocumentType | null;
     isSaving: boolean;
+    onSelectDocumentType: (type: DocumentType) => void;
     onSave: () => void;
     onDiscard: () => void;
 }
@@ -31,7 +36,9 @@ export const ScanReviewView = ({
     pageUris,
     status,
     ocrText,
+    documentType,
     isSaving,
+    onSelectDocumentType,
     onSave,
     onDiscard,
 }: ScanReviewViewProps): React.JSX.Element => {
@@ -47,6 +54,7 @@ export const ScanReviewView = ({
         <View style={styles.screen}>
             <ScrollView>
                 <PagePreview pageUris={pageUris} />
+                <DocumentTypePicker onSelect={onSelectDocumentType} selectedType={documentType} />
                 {status === 'reading' ? <ReadingText /> : null}
                 {status === 'readFailed' ? (
                     <Text style={styles.notice}>{locales.scanReview_readFailed}</Text>
@@ -64,7 +72,7 @@ export const ScanReviewView = ({
                 </View>
                 <View style={styles.action}>
                     <AppButton
-                        isDisabled={status === 'reading'}
+                        isDisabled={status === 'reading' || documentType === null}
                         isLoading={isSaving}
                         label={locales.scanReview_save}
                         onPress={onSave}

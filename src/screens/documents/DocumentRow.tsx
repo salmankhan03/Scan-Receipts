@@ -4,11 +4,12 @@ import { Image } from 'expo-image';
 
 import locales from '~/locales/en/translation.json';
 import type { SavedDocument } from '~/features/documents/documentSchema';
+import { DOCUMENT_TYPE_LABELS } from '~/features/documents/documentTypes';
 import { colors } from '~/theme/colors';
 import { spacing, typography } from '~/theme/theme';
 
 // One saved document: its first page, the first line of text read from it (usually the store's
-// name) and the day it was scanned.
+// name), its type and the day it was scanned.
 interface DocumentRowProps {
     document: SavedDocument;
     onOpen: (id: string) => void;
@@ -22,10 +23,11 @@ const titleOf = (document: SavedDocument): string =>
 
 export const DocumentRow = ({ document, onOpen }: DocumentRowProps): React.JSX.Element => {
     const title = titleOf(document);
+    const type = DOCUMENT_TYPE_LABELS[document.documentType];
     const date = new Date(document.scannedAt).toLocaleDateString();
     return (
         <TouchableOpacity
-            accessibilityLabel={`${title}, ${date}`}
+            accessibilityLabel={`${title}, ${type}, ${date}`}
             accessibilityRole="button"
             onPress={() => {
                 onOpen(document.id);
@@ -41,14 +43,14 @@ export const DocumentRow = ({ document, onOpen }: DocumentRowProps): React.JSX.E
                 <Text numberOfLines={1} style={styles.title}>
                     {title}
                 </Text>
-                <Text style={styles.date}>{date}</Text>
+                <Text style={styles.details}>{`${type} · ${date}`}</Text>
             </View>
         </TouchableOpacity>
     );
 };
 
 const styles = StyleSheet.create({
-    date: {
+    details: {
         color: colors.textMuted,
         fontSize: typography.caption,
         marginTop: 2,

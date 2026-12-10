@@ -61,20 +61,95 @@ describe('Documents', () => {
         await render(<Index />);
 
         expect(await screen.findByText(locales.documents_emptyTitle)).toBeOnTheScreen();
+        expect(
+            screen.queryByRole('button', { name: locales.documents_allTypes }),
+        ).not.toBeOnTheScreen();
     });
 
-    it('lists the saved documents by the first line of their text and the day they were scanned', async () => {
-        const saved = await saveDocument({
+    it('lists the saved documents by the first line of their text, their type and the day they were scanned', async () => {
+        const receipt = await saveDocument({
+            documentType: 'purchaseReceipt',
             pageUris: [SCANNED_PAGE_1],
             ocrText: '\n  FRESH VALLEY MARKET  \n1234 Main St\nTOTAL 3.66',
         });
-        await saveDocument({ pageUris: [SCANNED_PAGE_1], ocrText: '' });
+        const invoice = await saveDocument({
+            documentType: 'supplierInvoice',
+            pageUris: [SCANNED_PAGE_1],
+            ocrText: '',
+        });
 
         await render(<Index />);
 
         expect(await screen.findByText('FRESH VALLEY MARKET')).toBeOnTheScreen();
+        expect(
+            screen.getByText(
+                `${locales.documentType_purchaseReceipt} · ${new Date(receipt.scannedAt).toLocaleDateString()}`,
+            ),
+        ).toBeOnTheScreen();
         expect(screen.getByText(locales.documents_untitled)).toBeOnTheScreen();
-        expect(screen.getAllByText(new Date(saved.scannedAt).toLocaleDateString())).toHaveLength(2);
+        expect(
+            screen.getByText(
+                `${locales.documentType_supplierInvoice} · ${new Date(invoice.scannedAt).toLocaleDateString()}`,
+            ),
+        ).toBeOnTheScreen();
+    });
+
+    it('lists the saved documents under the month they were scanned in', async () => {
+        jest.useFakeTimers({ now: new Date(2026, 10, 20, 12, 0) });
+        await saveDocument({
+            documentType: 'purchaseReceipt',
+            pageUris: [SCANNED_PAGE_1],
+            ocrText: 'FRESH VALLEY MARKET',
+        });
+        jest.setSystemTime(new Date(2026, 11, 3, 12, 0));
+        await saveDocument({
+            documentType: 'supplierInvoice',
+            pageUris: [SCANNED_PAGE_1],
+            ocrText: 'NORTHSIDE SUPPLY',
+        });
+        jest.useRealTimers();
+
+        await render(<Index />);
+
+        expect(await screen.findByRole('header', { name: 'December 2026' })).toBeOnTheScreen();
+        expect(screen.getByRole('header', { name: 'November 2026' })).toBeOnTheScreen();
+        expect(screen.getByText('NORTHSIDE SUPPLY')).toBeOnTheScreen();
+        expect(screen.getByText('FRESH VALLEY MARKET')).toBeOnTheScreen();
+    });
+
+    it('lists only the documents of the type picked', async () => {
+        await saveDocument({
+            documentType: 'purchaseReceipt',
+            pageUris: [SCANNED_PAGE_1],
+            ocrText: 'FRESH VALLEY MARKET',
+        });
+        await saveDocument({
+            documentType: 'supplierInvoice',
+            pageUris: [SCANNED_PAGE_1],
+            ocrText: 'NORTHSIDE SUPPLY',
+        });
+        const user = userEvent.setup();
+        await render(<Index />);
+        await screen.findByText('FRESH VALLEY MARKET');
+        // Only the types there are saved documents of are offered.
+        expect(
+            screen.queryByRole('button', { name: locales.documentType_utilityBill }),
+        ).not.toBeOnTheScreen();
+
+        await user.press(
+            screen.getByRole('button', { name: locales.documentType_supplierInvoice }),
+        );
+
+        expect(
+            screen.getByRole('button', { name: locales.documentType_supplierInvoice }),
+        ).toBeSelected();
+        expect(screen.getByText('NORTHSIDE SUPPLY')).toBeOnTheScreen();
+        expect(screen.queryByText('FRESH VALLEY MARKET')).not.toBeOnTheScreen();
+
+        await user.press(screen.getByRole('button', { name: locales.documents_allTypes }));
+
+        expect(screen.getByText('NORTHSIDE SUPPLY')).toBeOnTheScreen();
+        expect(screen.getByText('FRESH VALLEY MARKET')).toBeOnTheScreen();
     });
 
     it('opens the scanner and takes the scanned pages to be reviewed', async () => {
@@ -211,6 +286,7 @@ describe('Documents', () => {
 
     it('opens a saved document', async () => {
         const saved = await saveDocument({
+            documentType: 'purchaseReceipt',
             pageUris: [SCANNED_PAGE_1],
             ocrText: 'FRESH VALLEY MARKET\nTOTAL 3.66',
         });

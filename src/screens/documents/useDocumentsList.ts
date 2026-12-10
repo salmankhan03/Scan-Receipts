@@ -5,13 +5,22 @@ import { router, useFocusEffect } from 'expo-router';
 import locales from '~/locales/en/translation.json';
 import { listDocuments } from '~/features/documents/documentStorage';
 import type { SavedDocument } from '~/features/documents/documentSchema';
+import { DOCUMENT_TYPES } from '~/features/documents/documentTypes';
+import type { DocumentType } from '~/features/documents/documentTypes';
+import { groupByMonth } from '~/features/documents/groupByMonth';
+import type { MonthSection } from '~/features/documents/groupByMonth';
 import { importPdf } from '~/features/pdf/importPdf';
 import { encodePagesParam } from '~/features/scanner/pagesParam';
 import { scanDocumentPages } from '~/features/scanner/scanDocumentPages';
 
 interface DocumentsListApi {
-    /** The documents saved on this phone, newest first; null until they have loaded. */
-    documents: SavedDocument[] | null;
+    /** The saved documents of the selected type, by month, newest first; null until loaded. */
+    months: MonthSection[] | null;
+    /** The types there are saved documents of, to filter by. */
+    savedTypes: DocumentType[];
+    /** Null when documents of every type are listed. */
+    selectedType: DocumentType | null;
+    selectType: (type: DocumentType | null) => void;
     isScanning: boolean;
     isImporting: boolean;
     scan: () => void;
@@ -23,11 +32,13 @@ const openDocument = (id: string): void => {
     router.push({ pathname: '/documents/[id]', params: { id } });
 };
 
-// The saved documents, reloaded each time the screen comes back into view so a document saved on
-// the review screen shows straight away. Scanning opens the phone's scanner, and importing a PDF
-// opens its file picker; either takes the pages to the review screen.
+// The saved documents by month, of every type or of the selected one, reloaded each time the screen
+// comes back into view so a document saved on the review screen shows straight away. Scanning
+// opens the phone's scanner, and importing a PDF opens its file picker; either takes the pages to
+// the review screen.
 export const useDocumentsList = (): DocumentsListApi => {
     const [documents, setDocuments] = useState<SavedDocument[] | null>(null);
+    const [selectedType, setSelectedType] = useState<DocumentType | null>(null);
     const [isScanning, setIsScanning] = useState(false);
     const [isImporting, setIsImporting] = useState(false);
 
@@ -94,8 +105,22 @@ export const useDocumentsList = (): DocumentsListApi => {
         })();
     };
 
+    const savedTypes = DOCUMENT_TYPES.filter(type =>
+        documents?.some(document => document.documentType === type),
+    );
+    const months = documents
+        ? groupByMonth(
+              selectedType
+                  ? documents.filter(document => document.documentType === selectedType)
+                  : documents,
+          )
+        : null;
+
     return {
-        documents,
+        months,
+        savedTypes,
+        selectedType,
+        selectType: setSelectedType,
         isScanning,
         isImporting,
         scan,

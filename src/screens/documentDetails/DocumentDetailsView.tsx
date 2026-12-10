@@ -5,10 +5,12 @@ import locales from '~/locales/en/translation.json';
 import { PagePreview } from '~/components/PagePreview';
 import { RecognizedText } from '~/components/RecognizedText';
 import type { SavedDocument } from '~/features/documents/documentSchema';
+import { DOCUMENT_TYPE_LABELS } from '~/features/documents/documentTypes';
 import { colors } from '~/theme/colors';
 import { spacing, typography } from '~/theme/theme';
 
-// A document saved on this phone: its original pages, when it was scanned and the text read from it.
+// A document saved on this phone: its original pages, its type, when it was scanned and the text
+// read from it.
 interface DocumentDetailsViewProps {
     document: SavedDocument | null;
     isLoading: boolean;
@@ -31,6 +33,7 @@ export const DocumentDetailsView = ({
     return (
         <ScrollView style={styles.screen}>
             <PagePreview pageUris={document.pageUris} />
+            <Text style={styles.documentType}>{DOCUMENT_TYPE_LABELS[document.documentType]}</Text>
             <Text style={styles.scannedAt}>
                 {locales.documentDetails_scannedAt.replace(
                     '{date}',
@@ -43,6 +46,12 @@ export const DocumentDetailsView = ({
 };
 
 const styles = StyleSheet.create({
+    documentType: {
+        color: colors.text,
+        fontSize: typography.body,
+        fontWeight: '600',
+        marginHorizontal: spacing.md,
+    },
     notice: {
         color: colors.textMuted,
         fontSize: typography.body,
